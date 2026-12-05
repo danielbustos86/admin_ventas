@@ -166,6 +166,46 @@ export interface ConfiguracionHorario {
   updatedAt: string;
 }
 
+export type EstadoGiftcard = 'PENDIENTE_PAGO' | 'ACTIVA' | 'USADA' | 'VENCIDA' | 'CANCELADA';
+
+export interface GiftcardDenominacion {
+  id: number;
+  nombre: string | null;
+  precioCompra: number;
+  valorSaldo: number;
+  mesesVigencia: number;
+  activa: boolean;
+  orden: number;
+  imagenUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GiftcardAdmin {
+  id: number;
+  codigo: string;
+  estado: EstadoGiftcard;
+  destinatarioNombre: string;
+  destinatarioEmail: string;
+  mensaje: string | null;
+  saldoInicial: number;
+  saldoActual: number;
+  fechaActivacion: string | null;
+  fechaVencimiento: string | null;
+  createdAt: string;
+  updatedAt: string;
+  denominacion: { nombre: string | null; precioCompra: number; valorSaldo: number };
+  comprador: { id: number; nombre: string; email: string | null };
+  ordenCompra: { numeroOrden: string; estado: EstadoOrden } | null;
+}
+
+export interface GiftcardAdminListado {
+  total: number;
+  limit: number;
+  offset: number;
+  items: GiftcardAdmin[];
+}
+
 export interface VentasPorHorario {
   filtros: {
     desde: string | null;

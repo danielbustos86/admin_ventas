@@ -19,6 +19,10 @@ import type {
   ConfiguracionHorario,
   DiaHorario,
   ForzarEstadoHorario,
+  GiftcardDenominacion,
+  GiftcardAdmin,
+  GiftcardAdminListado,
+  EstadoGiftcard,
 } from './types';
 
 export const CategoriasAPI = {
@@ -143,6 +147,56 @@ export const HorarioAPI = {
     api.get<ConfiguracionHorario>('/api/horario').then((r) => r.data),
   update: (data: { horario: DiaHorario[]; forzarEstado: ForzarEstadoHorario }) =>
     api.put<ConfiguracionHorario>('/api/horario', data).then((r) => r.data),
+};
+
+export const GiftcardDenominacionesAPI = {
+  list: () =>
+    api.get<GiftcardDenominacion[]>('/api/admin/giftcard-denominaciones').then((r) => r.data),
+  create: (data: {
+    nombre?: string | null;
+    precioCompra: number;
+    valorSaldo: number;
+    mesesVigencia?: number;
+    activa?: boolean;
+    orden?: number;
+    imagenUrl?: string | null;
+  }) => api.post<GiftcardDenominacion>('/api/admin/giftcard-denominaciones', data).then((r) => r.data),
+  update: (id: number, data: Partial<{
+    nombre: string | null;
+    precioCompra: number;
+    valorSaldo: number;
+    mesesVigencia: number;
+    activa: boolean;
+    orden: number;
+    imagenUrl: string | null;
+  }>) =>
+    api.patch<GiftcardDenominacion>(`/api/admin/giftcard-denominaciones/${id}`, data).then((r) => r.data),
+};
+
+export interface GiftcardsAdminFiltros {
+  estado?: EstadoGiftcard;
+  codigo?: string;
+  destinatarioEmail?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export const GiftcardsAdminAPI = {
+  list: (params: GiftcardsAdminFiltros = {}) =>
+    api.get<GiftcardAdminListado>('/api/admin/giftcards', { params }).then((r) => r.data),
+  detail: (id: number) =>
+    api.get<GiftcardAdmin>(`/api/admin/giftcards/${id}`).then((r) => r.data),
+  update: (id: number, data: Partial<{
+    destinatarioNombre: string;
+    destinatarioEmail: string;
+    mensaje: string | null;
+    fechaVencimiento: string;
+  }>) =>
+    api.patch<GiftcardAdmin>(`/api/admin/giftcards/${id}`, data).then((r) => r.data),
+  cancelar: (id: number) =>
+    api.post<GiftcardAdmin>(`/api/admin/giftcards/${id}/cancelar`).then((r) => r.data),
+  activar: (id: number) =>
+    api.post<GiftcardAdmin>(`/api/admin/giftcards/${id}/activar`).then((r) => r.data),
 };
 
 export const VentasAPI = {
