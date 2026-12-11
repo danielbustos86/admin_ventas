@@ -85,6 +85,42 @@ export interface ListadoVentas {
   data: VentaRow[];
 }
 
+export interface OrdenItem {
+  id: number;
+  ordenId: number;
+  productoId: number;
+  nombreSnapshot: string;
+  precioUnitSnapshot: number;
+  cantidad: number;
+  subtotal: number;
+}
+
+export interface OrdenPago {
+  id: number;
+  ordenId: number;
+  medioPago: 'EFECTIVO' | 'MERCADO_PAGO' | 'GIFTCARD';
+  monto: number;
+  estado: EstadoPago;
+  fechaPago: string | null;
+  createdAt: string;
+}
+
+export interface OrdenDetalle {
+  id: number;
+  numeroOrden: string;
+  estado: EstadoOrden;
+  subtotal: number;
+  cargoServicio: number;
+  descuentoPct: number;
+  montoDescuento: number;
+  total: number;
+  createdAt: string;
+  updatedAt: string;
+  items: OrdenItem[];
+  pagos: OrdenPago[];
+  motivoRechazo?: string;
+}
+
 export interface VentasPorProducto {
   filtros: { desde: string | null; hasta: string | null };
   data: {

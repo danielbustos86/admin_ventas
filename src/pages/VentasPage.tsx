@@ -1,11 +1,12 @@
 import { Fragment, useEffect, useState } from 'react';
-import { VentasAPI, type VentasFiltros } from '../api/endpoints';
+import { VentasAPI, OrdenesAPI, type VentasFiltros } from '../api/endpoints';
 import type {
   ListadoVentas,
   ResumenVentas,
   MedioPago,
   VentasPorProducto,
   VentasPorHorario,
+  OrdenDetalle,
 } from '../api/types';
 
 function toIsoFromLocal(date: string, time: string): string | undefined {
@@ -60,6 +61,10 @@ export function VentasPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [ordenAbierta, setOrdenAbierta] = useState<OrdenDetalle | null>(null);
+  const [ordenLoading, setOrdenLoading] = useState(false);
+  const [ordenError, setOrdenError] = useState<string | null>(null);
+
   const buildFiltros = (): VentasFiltros => ({
     desde: toIsoFromLocal(desdeFecha, desdeHora),
     hasta: toIsoFromLocal(hastaFecha, hastaHora),
@@ -99,6 +104,25 @@ export function VentasPage() {
     setHastaFecha(todayIso());
     setHastaHora('23:59');
     setMedioPago('');
+  };
+
+  const abrirOrden = async (ordenId: number) => {
+    setOrdenLoading(true);
+    setOrdenError(null);
+    setOrdenAbierta(null);
+    try {
+      const data = await OrdenesAPI.detail(ordenId);
+      setOrdenAbierta(data);
+    } catch (e: any) {
+      setOrdenError(e.response?.data?.message?.toString() ?? 'Error al cargar la orden');
+    } finally {
+      setOrdenLoading(false);
+    }
+  };
+
+  const cerrarOrden = () => {
+    setOrdenAbierta(null);
+    setOrdenError(null);
   };
 
   return (
@@ -420,9 +444,14 @@ export function VentasPage() {
                 <tr><td colSpan={7} style={{ textAlign: 'center', color: 'var(--muted)' }}>Sin pagos.</td></tr>
               )}
               {listado.data.map((p) => (
-                <tr key={p.pagoId}>
+                <tr
+                  key={p.pagoId}
+                  onClick={() => abrirOrden(p.ordenId)}
+                  style={{ cursor: 'pointer' }}
+                  title="Ver detalle de la orden"
+                >
                   <td>{fmtDateTime(p.fechaPago)}</td>
-                  <td>{p.numeroOrden}</td>
+                  <td style={{ textDecoration: 'underline' }}>{p.numeroOrden}</td>
                   <td>{p.medioPago === 'MERCADO_PAGO' ? 'Mercado Pago' : 'Efectivo'}</td>
                   <td>{clp(p.monto)}</td>
                   <td>{p.cantidadItems}</td>
@@ -467,6 +496,127 @@ export function VentasPage() {
             >
               Siguiente
             </button>
+          </div>
+        </div>
+      )}
+
+      {(ordenLoading || ordenAbierta || ordenError) && (
+        <div className="modal-backdrop" onClick={cerrarOrden}>
+          <div
+            className="modal"
+            style={{ width: 720 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {ordenLoading && <div>Cargando orden…</div>}
+
+            {ordenError && !ordenLoading && (
+              <>
+                <h3>Error</h3>
+                <div className="error">{ordenError}</div>
+                <div className="actions">
+                  <button className="ghost" onClick={cerrarOrden}>Cerrar</button>
+                </div>
+              </>
+            )}
+
+            {ordenAbierta && !ordenLoading && (
+              <>
+                <h3 style={{ marginBottom: 4 }}>Orden {ordenAbierta.numeroOrden}</h3>
+                <div style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 16 }}>
+                  {fmtDateTime(ordenAbierta.createdAt)}
+                  {' · '}
+                  <span className={`badge ${
+                    ordenAbierta.estado === 'PAGADA'
+                      ? 'success'
+                      : ordenAbierta.estado === 'CANCELADA' || ordenAbierta.estado === 'RECHAZADA'
+                      ? 'danger'
+                      : 'muted'
+                  }`}>
+                    {ordenAbierta.estado}
+                  </span>
+                </div>
+
+                <h4 style={{ margin: '0 0 8px' }}>Ítems</h4>
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th style={{ textAlign: 'right' }}>Precio</th>
+                      <th style={{ textAlign: 'right' }}>Cant.</th>
+                      <th style={{ textAlign: 'right' }}>Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ordenAbierta.items.length === 0 && (
+                      <tr><td colSpan={4} style={{ color: 'var(--muted)' }}>Sin ítems.</td></tr>
+                    )}
+                    {ordenAbierta.items.map((it) => (
+                      <tr key={it.id}>
+                        <td>{it.nombreSnapshot}</td>
+                        <td style={{ textAlign: 'right' }}>{clp(it.precioUnitSnapshot)}</td>
+                        <td style={{ textAlign: 'right' }}>{it.cantidad}</td>
+                        <td style={{ textAlign: 'right' }}>{clp(it.subtotal)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end' }}>
+                  <div style={{ color: 'var(--muted)', fontSize: 13 }}>
+                    Subtotal: <strong style={{ color: 'inherit' }}>{clp(ordenAbierta.subtotal)}</strong>
+                  </div>
+                  {ordenAbierta.montoDescuento > 0 && (
+                    <div style={{ color: 'var(--muted)', fontSize: 13 }}>
+                      Descuento ({ordenAbierta.descuentoPct}%):{' '}
+                      <strong style={{ color: 'inherit' }}>-{clp(ordenAbierta.montoDescuento)}</strong>
+                    </div>
+                  )}
+                  <div style={{ fontSize: 16 }}>
+                    Total: <strong>{clp(ordenAbierta.total)}</strong>
+                  </div>
+                </div>
+
+                {ordenAbierta.pagos.length > 0 && (
+                  <>
+                    <h4 style={{ margin: '20px 0 8px' }}>Pagos</h4>
+                    <table className="table">
+                      <thead>
+                        <tr>
+                          <th>Medio</th>
+                          <th>Fecha</th>
+                          <th style={{ textAlign: 'right' }}>Monto</th>
+                          <th>Estado</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ordenAbierta.pagos.map((pg) => (
+                          <tr key={pg.id}>
+                            <td>
+                              {pg.medioPago === 'MERCADO_PAGO'
+                                ? 'Mercado Pago'
+                                : pg.medioPago === 'GIFTCARD'
+                                ? 'Giftcard'
+                                : 'Efectivo'}
+                            </td>
+                            <td>{fmtDateTime(pg.fechaPago)}</td>
+                            <td style={{ textAlign: 'right' }}>{clp(pg.monto)}</td>
+                            <td>
+                              <span className={`badge ${pg.estado === 'APROBADO' ? 'success' : 'muted'}`}>
+                                {pg.estado}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </>
+                )}
+
+                <div className="actions">
+                  <button className="ghost" onClick={cerrarOrden}>Cerrar</button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

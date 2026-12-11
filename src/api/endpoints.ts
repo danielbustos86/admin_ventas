@@ -23,6 +23,7 @@ import type {
   GiftcardAdmin,
   GiftcardAdminListado,
   EstadoGiftcard,
+  OrdenDetalle,
 } from './types';
 
 export const CategoriasAPI = {
@@ -208,4 +209,9 @@ export const VentasAPI = {
     api.get<VentasPorProducto>('/api/ventas/por-producto', { params: filtros }).then((r) => r.data),
   porHorario: (filtros: VentasFiltros) =>
     api.get<VentasPorHorario>('/api/ventas/por-horario', { params: filtros }).then((r) => r.data),
+};
+
+export const OrdenesAPI = {
+  detail: (id: number) =>
+    api.get<OrdenDetalle>(`/api/ordenes/${id}`).then((r) => r.data),
 };
