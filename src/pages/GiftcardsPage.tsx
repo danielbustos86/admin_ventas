@@ -369,6 +369,7 @@ function GiftcardsTab() {
                 <th>Destinatario</th>
                 <th>Comprador</th>
                 <th>Estado</th>
+                <th>Original</th>
                 <th>Saldo</th>
                 <th>Vence</th>
                 <th>Comprada</th>
@@ -393,6 +394,7 @@ function GiftcardsTab() {
                     <td>
                       <span className={`badge ${badgeCls}`}>{labelEstado(gc.estado)}</span>
                     </td>
+                    <td style={{ color: 'var(--muted)' }}>{fmtCLP(gc.saldoInicial)}</td>
                     <td>{fmtCLP(gc.saldoActual)}</td>
                     <td>{fmtDate(gc.fechaVencimiento)}</td>
                     <td>{fmtDate(gc.createdAt)}</td>
@@ -430,7 +432,7 @@ function GiftcardsTab() {
               })}
               {items.length === 0 && (
                 <tr>
-                  <td colSpan={9} style={{ textAlign: 'center', color: 'var(--muted)' }}>
+                  <td colSpan={10} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                     Sin resultados con esos filtros.
                   </td>
                 </tr>
