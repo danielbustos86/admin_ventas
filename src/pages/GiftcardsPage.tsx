@@ -319,6 +319,14 @@ function GiftcardsTab() {
     }
   };
 
+  const descargar = async (gc: GiftcardAdmin) => {
+    try {
+      await GiftcardsAdminAPI.descargarPdf(gc.id, gc.codigo);
+    } catch (e: any) {
+      alert(e.response?.data?.message ?? 'Error al descargar PDF');
+    }
+  };
+
   return (
     <div>
       <div className="toolbar" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
@@ -390,6 +398,14 @@ function GiftcardsTab() {
                     <td>{fmtDate(gc.createdAt)}</td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       <button className="ghost" onClick={() => setEditing(gc)}>Editar</button>
+                      <button
+                        className="ghost"
+                        style={{ marginLeft: '0.25rem' }}
+                        onClick={() => descargar(gc)}
+                        title="Descargar PDF con QR"
+                      >
+                        PDF
+                      </button>
                       {gc.estado === 'PENDIENTE_PAGO' && (
                         <button
                           className="ghost"

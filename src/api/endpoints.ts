@@ -198,6 +198,17 @@ export const GiftcardsAdminAPI = {
     api.post<GiftcardAdmin>(`/api/admin/giftcards/${id}/cancelar`).then((r) => r.data),
   activar: (id: number) =>
     api.post<GiftcardAdmin>(`/api/admin/giftcards/${id}/activar`).then((r) => r.data),
+  descargarPdf: async (id: number, codigo: string) => {
+    const res = await api.get(`/api/admin/giftcards/${id}/pdf`, { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data as Blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `giftcard-${codigo}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
 };
 
 export const VentasAPI = {
