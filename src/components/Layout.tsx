@@ -35,6 +35,9 @@ export function Layout() {
           <NavLink to="/giftcards" className={({ isActive }) => (isActive ? 'active' : '')}>
             Giftcards
           </NavLink>
+          <NavLink to="/fidelizacion" className={({ isActive }) => (isActive ? 'active' : '')}>
+            Fidelización
+          </NavLink>
         </nav>
         <button className="logout" onClick={logout}>Cerrar sesión</button>
       </aside>

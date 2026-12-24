@@ -24,6 +24,7 @@ import type {
   GiftcardAdminListado,
   EstadoGiftcard,
   OrdenDetalle,
+  Recompensa,
 } from './types';
 
 export const CategoriasAPI = {
@@ -225,4 +226,22 @@ export const VentasAPI = {
 export const OrdenesAPI = {
   detail: (id: number) =>
     api.get<OrdenDetalle>(`/api/ordenes/${id}`).then((r) => r.data),
+};
+
+export const RecompensasAPI = {
+  list: () =>
+    api.get<Recompensa[]>('/api/admin/recompensas').then((r) => r.data),
+  create: (data: {
+    nroCompra: number;
+    descuentoPct: number;
+    descripcion?: string | null;
+    activa?: boolean;
+  }) => api.post<Recompensa>('/api/admin/recompensas', data).then((r) => r.data),
+  update: (id: number, data: Partial<{
+    nroCompra: number;
+    descuentoPct: number;
+    descripcion: string | null;
+    activa: boolean;
+  }>) =>
+    api.patch<Recompensa>(`/api/admin/recompensas/${id}`, data).then((r) => r.data),
 };

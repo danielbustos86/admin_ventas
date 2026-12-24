@@ -242,6 +242,16 @@ export interface GiftcardAdminListado {
   items: GiftcardAdmin[];
 }
 
+export interface Recompensa {
+  id: number;
+  nroCompra: number;
+  descuentoPct: number;
+  descripcion: string | null;
+  activa: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface VentasPorHorario {
   filtros: {
     desde: string | null;
