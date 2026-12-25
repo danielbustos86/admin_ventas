@@ -12,6 +12,7 @@ import { VisitasPage } from './pages/VisitasPage';
 import { HorarioPage } from './pages/HorarioPage';
 import { GiftcardsPage } from './pages/GiftcardsPage';
 import { FidelizacionPage } from './pages/FidelizacionPage';
+import { ClientesPage } from './pages/ClientesPage';
 
 export function App() {
   return (
@@ -36,6 +37,7 @@ export function App() {
           <Route path="/horario" element={<HorarioPage />} />
           <Route path="/giftcards" element={<GiftcardsPage />} />
           <Route path="/fidelizacion" element={<FidelizacionPage />} />
+          <Route path="/clientes" element={<ClientesPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -38,6 +38,9 @@ export function Layout() {
           <NavLink to="/fidelizacion" className={({ isActive }) => (isActive ? 'active' : '')}>
             Fidelización
           </NavLink>
+          <NavLink to="/clientes" className={({ isActive }) => (isActive ? 'active' : '')}>
+            Clientes
+          </NavLink>
         </nav>
         <button className="logout" onClick={logout}>Cerrar sesión</button>
       </aside>

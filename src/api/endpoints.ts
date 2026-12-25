@@ -25,6 +25,8 @@ import type {
   EstadoGiftcard,
   OrdenDetalle,
   Recompensa,
+  ClientesAdminListado,
+  ClienteAdminDetalle,
 } from './types';
 
 export const CategoriasAPI = {
@@ -226,6 +228,17 @@ export const VentasAPI = {
 export const OrdenesAPI = {
   detail: (id: number) =>
     api.get<OrdenDetalle>(`/api/ordenes/${id}`).then((r) => r.data),
+};
+
+export const ClientesAdminAPI = {
+  list: (params: { search?: string; limit?: number; offset?: number } = {}) =>
+    api.get<ClientesAdminListado>('/api/admin/clientes', { params }).then((r) => r.data),
+  detail: (id: number) =>
+    api.get<ClienteAdminDetalle>(`/api/admin/clientes/${id}`).then((r) => r.data),
+  regenerarCodigo: (id: number) =>
+    api
+      .post<{ id: number; codigoSocio: string }>(`/api/admin/clientes/${id}/regenerar-codigo`)
+      .then((r) => r.data),
 };
 
 export const RecompensasAPI = {

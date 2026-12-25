@@ -252,6 +252,75 @@ export interface Recompensa {
   updatedAt: string;
 }
 
+export interface ClienteAdminRow {
+  id: number;
+  nombre: string;
+  email: string;
+  telefono: string | null;
+  codigoSocio: string | null;
+  createdAt: string;
+  nroCompras: number;
+  ultimaCompraAt: string | null;
+  recompensasDisponibles: number;
+  recompensasCobradas: number;
+  proximaRecompensa: { nroCompra: number; descuentoPct: number; faltan: number } | null;
+}
+
+export interface ClientesAdminListado {
+  total: number;
+  limit: number;
+  offset: number;
+  items: ClienteAdminRow[];
+}
+
+export interface ClienteAdminHistorialItem {
+  id: number;
+  numeroOrden: string;
+  total: number;
+  subtotal: number;
+  descuentoPct: number;
+  montoDescuento: number;
+  createdAt: string;
+  items: { nombreSnapshot: string; cantidad: number; subtotal: number }[];
+}
+
+export interface ClienteAdminRecompensaDisp {
+  id: number;
+  descuentoPct: number;
+  fechaGanada: string;
+  nroCompra: number;
+  descripcion: string | null;
+  ordenGeneradora: string;
+}
+
+export interface ClienteAdminRecompensaCobr {
+  id: number;
+  descuentoPct: number;
+  fechaGanada: string;
+  fechaCobrada: string | null;
+  nroCompra: number;
+  descripcion: string | null;
+  ordenCobrada: { numeroOrden: string; createdAt: string; total: number } | null;
+}
+
+export interface ClienteAdminDetalle {
+  cliente: {
+    id: number;
+    nombre: string;
+    email: string;
+    telefono: string | null;
+    codigoSocio: string | null;
+    createdAt: string;
+  };
+  stats: { nroCompras: number; totalGastado: number };
+  proximaRecompensa:
+    | { nroCompra: number; descuentoPct: number; descripcion: string | null; faltan: number }
+    | null;
+  historial: ClienteAdminHistorialItem[];
+  disponibles: ClienteAdminRecompensaDisp[];
+  cobradas: ClienteAdminRecompensaCobr[];
+}
+
 export interface VentasPorHorario {
   filtros: {
     desde: string | null;
