@@ -239,6 +239,10 @@ export const ClientesAdminAPI = {
     api
       .post<{ id: number; codigoSocio: string }>(`/api/admin/clientes/${id}/regenerar-codigo`)
       .then((r) => r.data),
+  backfillFidelizacion: (id: number) =>
+    api
+      .post<{ creadas: number }>(`/api/admin/clientes/${id}/backfill-fidelizacion`)
+      .then((r) => r.data),
 };
 
 export const RecompensasAPI = {

@@ -171,6 +171,18 @@ function ClienteDetalle({
     }
   };
 
+  const backfill = async () => {
+    if (!confirm('Revisar compras y crear recompensas faltantes que debieran estar DISPONIBLES.')) return;
+    try {
+      const { creadas } = await ClientesAdminAPI.backfillFidelizacion(id);
+      alert(`Backfill OK: ${creadas} recompensa(s) creada(s).`);
+      await reload();
+      onCodigoRegenerado();
+    } catch (e: any) {
+      alert(e.response?.data?.message ?? 'Error en backfill');
+    }
+  };
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 820 }}>
@@ -199,6 +211,9 @@ function ClienteDetalle({
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '1rem' }}>
               <button className="ghost" onClick={regenerarCodigo} disabled={regenerando}>
                 {regenerando ? 'Regenerando…' : 'Regenerar código'}
+              </button>
+              <button className="ghost" onClick={backfill}>
+                Backfill recompensas
               </button>
               {data.proximaRecompensa && (
                 <span style={{ marginLeft: 'auto', fontSize: '0.85rem' }}>
